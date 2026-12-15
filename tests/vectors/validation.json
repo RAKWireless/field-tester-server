@@ -1,0 +1,513 @@
+{
+  "description": "Frames and envelopes that must be ignored, and inputs that must not stop the service.",
+  "gateways": {
+    "best": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -100,
+        "snr": -2.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AC1F09FFFE000002",
+        "rssi": -85,
+        "snr": 8.75,
+        "lat": 47.0,
+        "lon": 8.4083242
+      },
+      {
+        "eui": "AC1F09FFFE000003",
+        "rssi": -70,
+        "snr": -7.5,
+        "lat": 47.000539,
+        "lon": 8.0
+      }
+    ],
+    "near": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -80,
+        "snr": 7.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "a button sending 2 bytes on fPort 1 is ignored and the tester keeps its replies",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "Another device in the same application sends a short frame on the same port.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED00072B1",
+          "port": 1,
+          "fcnt": 7,
+          "hex": "4847",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "00000000000000000001",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300208000002"
+          }
+        }
+      ]
+    },
+    {
+      "name": "frames of the wrong length or on other ports are ignored",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 50,
+          "hex": "2133b585ad7d058c0c",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 51,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 11,
+          "fcnt": 52,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 11,
+          "fcnt": 53,
+          "hex": "2133b585ad7d058c0c095700",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 54,
+          "hex": "4e554c4c0000",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 55,
+          "hex": "",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 2,
+          "fcnt": 56,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 3,
+          "fcnt": 57,
+          "hex": "2133b585ad7d",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 10,
+          "fcnt": 58,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 12,
+          "fcnt": 59,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 0,
+          "fcnt": 60,
+          "hex": "00",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 70,
+          "hex": "4e554c4c000080ff",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "an invalid frame leaves the device record untouched",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "A short frame with a lower frame counter must not look like a rejoin.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 10,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 1,
+          "hex": "000000000000",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 11,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        }
+      ]
+    },
+    {
+      "name": "envelopes that are not usable are ignored",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "raw": "garbage",
+          "expect": null
+        },
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "raw_b64": "AAH+/4A=",
+          "expect": null
+        },
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": [
+            1,
+            2,
+            3
+          ],
+          "expect": null
+        },
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/join",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "join_accept": {
+              "session_key_id": "x"
+            }
+          },
+          "expect": null
+        },
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": 11,
+              "rx_metadata": [
+                {
+                  "gateway_ids": {
+                    "gateway_id": "gw-0",
+                    "eui": "AA555A0000000001"
+                  },
+                  "rssi": -80,
+                  "snr": 7.5,
+                  "location": {
+                    "latitude": 47.0179662,
+                    "longitude": 8.0197576
+                  }
+                }
+              ],
+              "f_cnt": 5,
+              "frm_payload": "!!not base64!!"
+            }
+          },
+          "expect": null
+        },
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": "11",
+              "rx_metadata": [
+                {
+                  "gateway_ids": {
+                    "gateway_id": "gw-0",
+                    "eui": "AA555A0000000001"
+                  },
+                  "rssi": -80,
+                  "snr": 7.5,
+                  "location": {
+                    "latitude": 47.0179662,
+                    "longitude": 8.0197576
+                  }
+                }
+              ],
+              "f_cnt": 5,
+              "frm_payload": "ITO1ha19BYwMCVc="
+            }
+          },
+          "expect": null
+        },
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "uplink_message": {
+              "f_port": 11,
+              "rx_metadata": [
+                {
+                  "gateway_ids": {
+                    "gateway_id": "gw-0",
+                    "eui": "AA555A0000000001"
+                  },
+                  "rssi": -80,
+                  "snr": 7.5,
+                  "location": {
+                    "latitude": 47.0179662,
+                    "longitude": 8.0197576
+                  }
+                }
+              ],
+              "f_cnt": 5,
+              "frm_payload": "ITO1ha19BYwMCVc="
+            }
+          },
+          "expect": null
+        },
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": 11,
+              "rx_metadata": [
+                {
+                  "gateway_ids": {
+                    "gateway_id": "gw-0",
+                    "eui": "AA555A0000000001"
+                  },
+                  "rssi": -80,
+                  "snr": 7.5,
+                  "location": {
+                    "latitude": 47.0179662,
+                    "longitude": 8.0197576
+                  }
+                }
+              ],
+              "f_cnt": 5,
+              "frm_payload": "ITO1ha19BYwMCVc="
+            }
+          },
+          "expect": {
+            "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/down/replace",
+            "json": {
+              "downlinks": [
+                {
+                  "f_port": 12,
+                  "frm_payload": "BXh4APoA+gE=",
+                  "priority": "HIGH"
+                }
+              ]
+            }
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "inputs that crashed the released Python are answered",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "rx_metadata missing crashed both releases: expected is the reply to the same uplink with no gateways. A gateway without location: both releases.",
+      "steps": [
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": 11,
+              "f_cnt": 7,
+              "frm_payload": "ITO1ha19BYwMCVc="
+            }
+          },
+          "expect": {
+            "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/down/replace",
+            "json": {
+              "downlinks": [
+                {
+                  "f_port": 12,
+                  "frm_payload": "B5AA//8AAQA=",
+                  "priority": "HIGH"
+                }
+              ]
+            }
+          },
+          "decision": "v1",
+          "evidence": "port"
+        },
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": 11,
+              "rx_metadata": [
+                {
+                  "gateway_ids": {
+                    "gateway_id": "gw-0",
+                    "eui": "AA555A0000000003"
+                  },
+                  "rssi": -90,
+                  "snr": 6.0
+                }
+              ],
+              "f_cnt": 8,
+              "frm_payload": "ITO1ha19BYwMCVc="
+            }
+          },
+          "expect": {
+            "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/down/replace",
+            "json": {
+              "downlinks": [
+                {
+                  "f_port": 12,
+                  "frm_payload": "CG5u//8AAQE=",
+                  "priority": "HIGH"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a byte that is not valid UTF-8 in a text field does not stop processing",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "raw_b64": "eyJlbmRfZGV2aWNlX2lkcyI6IHsiZGV2aWNlX2lkIjogImRldi3/IiwgImFwcGxpY2F0aW9uX2lkcyI6IHsiYXBwbGljYXRpb25faWQiOiAidGVzdC1hcHAifSwgImRldl9ldWkiOiAiNzBCM0Q1N0VEMDAwMDAwMSJ9LCAidXBsaW5rX21lc3NhZ2UiOiB7ImZfcG9ydCI6IDExLCAicnhfbWV0YWRhdGEiOiBbeyJnYXRld2F5X2lkcyI6IHsiZ2F0ZXdheV9pZCI6ICJndy0wIiwgImV1aSI6ICJBQTU1NUEwMDAwMDAwMDAxIn0sICJyc3NpIjogLTgwLCAic25yIjogNy41LCAibG9jYXRpb24iOiB7ImxhdGl0dWRlIjogNDcuMDE3OTY2MiwgImxvbmdpdHVkZSI6IDguMDE5NzU3Nn19XSwgImZfY250IjogOSwgImZybV9wYXlsb2FkIjogIklUTzFoYTE5Qll3TUNWYz0ifX0=",
+          "expect": {
+            "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/down/replace",
+            "json": {
+              "downlinks": [
+                {
+                  "f_port": 12,
+                  "frm_payload": "CXh4APoA+gE=",
+                  "priority": "HIGH"
+                }
+              ]
+            }
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    }
+  ]
+}

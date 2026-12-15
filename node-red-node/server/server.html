@@ -32,12 +32,22 @@
         </select>
     </div>
 
+    <div class="form-row">
+        <label for="node-input-protocol"><i class="fa fa-exchange"></i> Protocol</label>
+        <select name="Protocol" id="node-input-protocol">
+            <option value="auto">Auto (v1 and v2 devices)</option>
+            <option value="v1">v1 only (classic RAK10701)</option>
+            <option value="v2">v2 only (Field Tester Pad / Plus)</option>
+        </select>
+    </div>
+
 </script>
 
 <script type="text/x-red" data-help-name="field_tester_service">
 
     <p>
-        A node to process messages from LoRaWAN Field Tester Devices like the RAK10701 by RAKwireless.
+        A node to process messages from LoRaWAN Field Tester Devices like the RAK10701 Field Tester,
+        the RAK10701 Field Tester Plus and the RAK7590 Field Tester Pad by RAKwireless.
     </p>
 
     <h3>Options</h3>
@@ -47,6 +57,17 @@
         <dd>Define a custom name for the node in your workflow.</dd>
         <dt>Parser</dt>
         <dd>Select the parser to use depending on the source of the input data.</dd>
+        <dt>Protocol</dt>
+        <dd>
+            <ul>
+                <li><b>Auto</b>: works out the protocol of each device from its uplinks and answers it accordingly.</li>
+                <li><b>v1</b>: classic RAK10701 protocol only (uplinks on fPort 1 or 11, replies on fPort 2 or 12).
+                    Use it for third-party testers that speak this protocol.</li>
+                <li><b>v2</b>: Field Tester Pad / Plus protocol only (handshake on fPort 5, data on fPort 1, replies on fPort 10 and 3).</li>
+            </ul>
+            Nodes saved before this option existed run as <b>v1</b>, as they always did. Select Auto to serve both kinds of device.
+            The node expects an application that contains only field testers; frames of the wrong length or on other ports are ignored.
+        </dd>
     </dl>
 
     <h3>Input</h3>
@@ -55,25 +76,29 @@
         <p>
             When using a specific parser (The Things Stack v3 or ChirpStack v3/4) the node expects
             a topic and payload from an <code>mqtt in</code> node to be fed directly to the Field Tester Service node.
+            The payload can be a parsed object, a JSON string or a buffer.
             The parser will take care of gathering the information from the specific data structure these LNS provide.
         </p>
 
         <p>
             If using the RAW parser, the user is responsible to fed a specific payload to the node:<br />
         </p>
-                
+
         <ul>
-            <li>port: 1 (default) for normal distance resolution (250m), 11 for higher precission (10m)</li>
-            <li>bytes: array of 10 bytes with the device payload</li>
-            <li>uplink_counter: unique incrementing number</li>
+            <li>port: 1 (default) or 11 for v1 devices (11 is the higher resolution, 10m), 1 or 5 for v2 devices</li>
+            <li>bytes: the device payload (10 bytes on port 1, 11 on port 11, at least 7 on port 5)</li>
+            <li>uplink_counter: the uplink frame counter</li>
+            <li>deveui: optional device identifier, so several devices can be told apart</li>
             <li>gateways: array of gateways, each gateway object must have:
-                <ul>                
+                <ul>
                     <li>rssi: signal quality as received by that gateway</li>
+                    <li>snr: optional signal-to-noise ratio (used by v2 replies)</li>
+                    <li>eui: optional gateway EUI (used by v2 replies)</li>
                     <li>location: object with latitude and longitude properties with the location of the gateway</li>
                 </ul>
             </li>
-        </ul>         
-            
+        </ul>
+
         <p>
             Example:
         </p>
@@ -82,6 +107,7 @@
 {
     "bytes": [0x1d, 0x63, 0x67, 0x81, 0xdc, 0x67, 0x04, 0x41, 0x08, 0x0b],
     "uplink_counter": 13,
+    "deveui": "70B3D57ED0000001",
     "gateways": [
         { "rssi": -119, "location": { "latitude": 41.42, "longitude": 2.13 } },
         { "rssi": -108, "location": { "latitude": 41.30, "longitude": 2.22 } }
@@ -98,10 +124,13 @@
             The node will take care of the output payload and topic for that specific LNS.
         </p>
         <p>
-            If using the RAW parser, the output will be a payload object with all the parsed and processed data. It's up to the user to format it.
+            If using the RAW parser, the output will be a payload object with all the parsed and processed data,
+            including <code>protocol</code>, the reply <code>port</code> and the reply <code>buffer</code>. It's up to the user to format it.
         </p>
         <pre>
 {
+    "protocol":"v1",
+    "port":2,
     "latitude":41.6014325,
     "longitude":2.6221077,
     "altitude":95,
@@ -116,12 +145,13 @@
     "buffer":[36,96,102,0,1,2]
 }
 
-        </pre>            
+        </pre>
     </p>
 
     <p>
         <p>
             When using the higher resolution (port 11), <code>min_distance</code> and <code>max_distance</code> are reported in the <code>buffer</code> as 2 bytes each (10m resolution).
+            v2 replies are 11 bytes on port 3 (packet loss, best gateway RSSI, distances, gateway count, downlink counter, SNR and gateway EUI), or the version string on port 10.
         </p>
     </p>
 </script>
@@ -131,7 +161,8 @@
         category: "rakwireless",
         defaults: {
             name: {value: ""},
-            parser: {value: "ttsv3"}
+            parser: {value: "tts3"},
+            protocol: {value: "auto"}
         },
         color:"#F19800",
         inputs: 1,
@@ -150,6 +181,13 @@
         },
         oneditprepare: function() {
             this.name = this.name || "";
+            // Saved before the protocol option existed: these nodes run as v1.
+            if (!this.protocol) {
+                $("#node-input-protocol").val("v1");
+            }
+            if (this.parser === "ttsv3") {
+                $("#node-input-parser").val("tts3");
+            }
         }
     });
 </script>

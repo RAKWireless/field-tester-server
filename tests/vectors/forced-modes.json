@@ -1,0 +1,154 @@
+{
+  "description": "Forced v1 and v2 modes.",
+  "gateways": {
+    "best": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -100,
+        "snr": -2.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AC1F09FFFE000002",
+        "rssi": -85,
+        "snr": 8.75,
+        "lat": 47.0,
+        "lon": 8.4083242
+      },
+      {
+        "eui": "AC1F09FFFE000003",
+        "rssi": -70,
+        "snr": -7.5,
+        "lat": 47.000539,
+        "lon": 8.0
+      }
+    ],
+    "near": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -80,
+        "snr": 7.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "v1 mode ignores fPort 5 and answers every fPort 1 frame as v1",
+      "mode": "v1",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "00000000000000000025",
+          "gw": "near",
+          "expect": {
+            "port": 2,
+            "hex": "027878808001"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 11,
+          "fcnt": 3,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "near",
+          "expect": {
+            "port": 12,
+            "hex": "03787800fa00fa01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "v2 mode ignores fPort 11 and answers every fPort 1 frame as v2",
+      "mode": "v2",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 11,
+          "fcnt": 1,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "near",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 3,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 4,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300208000002"
+          }
+        }
+      ]
+    },
+    {
+      "name": "forced modes still validate frame lengths",
+      "mode": "v2",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 1,
+          "hex": "4847",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 2,
+          "hex": "4e554c4c0000",
+          "expect": null
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "00000000000000000001",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        }
+      ]
+    }
+  ]
+}

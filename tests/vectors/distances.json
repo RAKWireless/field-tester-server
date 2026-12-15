@@ -1,0 +1,142 @@
+{
+  "description": "v2 distance encoding and clamping.",
+  "gateways": {
+    "close": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -40,
+        "snr": 10.0,
+        "lat": 47.000539,
+        "lon": 8.0
+      }
+    ],
+    "d63875": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -118,
+        "snr": -9.0,
+        "lat": 47.574441542,
+        "lon": 8.0000102
+      }
+    ],
+    "d64125": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -118,
+        "snr": -9.0,
+        "lat": 47.576689843,
+        "lon": 8.0000102
+      }
+    ],
+    "d70000": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -119,
+        "snr": -10.0,
+        "lat": 47.629524921,
+        "lon": 8.0000102
+      }
+    ],
+    "same": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -30,
+        "snr": 12.0,
+        "lat": 46.9999961,
+        "lon": 8.0000102
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "v2 distance: 63.875 km encodes as 255",
+      "mode": "v2",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 5,
+          "hex": "2133b585ad7d058c0002",
+          "gw": "d63875",
+          "expect": {
+            "port": 3,
+            "hex": "000052ffff1001f7000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "v2 distance: 64.125 km is clamped to 255",
+      "mode": "v2",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 5,
+          "hex": "2133b585ad7d058c0002",
+          "gw": "d64125",
+          "expect": {
+            "port": 3,
+            "hex": "000052ffff1001f7000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "v2 distance: 70 km is clamped to 255",
+      "mode": "v2",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 5,
+          "hex": "2133b585ad7d058c0002",
+          "gw": "d70000",
+          "expect": {
+            "port": 3,
+            "hex": "000051ffff1001f6000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "v2 distance: 60 m encodes as 1",
+      "mode": "v2",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 5,
+          "hex": "2133b585ad7d058c0002",
+          "gw": "close",
+          "expect": {
+            "port": 3,
+            "hex": "0000a0010110010a000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "v2 distance: a gateway at the device position encodes as 0",
+      "mode": "v2",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 5,
+          "hex": "2133b585ad7d058c0002",
+          "gw": "same",
+          "expect": {
+            "port": 3,
+            "hex": "0000aa000010010c000001"
+          }
+        }
+      ]
+    }
+  ]
+}

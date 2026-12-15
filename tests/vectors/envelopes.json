@@ -1,0 +1,446 @@
+{
+  "description": "LNS downlink envelopes and the Node-RED raw input.",
+  "gateways": {
+    "best": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -100,
+        "snr": -2.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AC1F09FFFE000002",
+        "rssi": -85,
+        "snr": 8.75,
+        "lat": 47.0,
+        "lon": 8.4083242
+      },
+      {
+        "eui": "AC1F09FFFE000003",
+        "rssi": -70,
+        "snr": -7.5,
+        "lat": 47.000539,
+        "lon": 8.0
+      }
+    ],
+    "two": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -95,
+        "snr": 5.0,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AA555A0000000002",
+        "rssi": -60,
+        "snr": 9.25,
+        "lat": 47.0,
+        "lon": 8.4083242
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "The Things Stack v1 reply goes to down/replace with HIGH priority",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": 11,
+              "rx_metadata": [
+                {
+                  "gateway_ids": {
+                    "gateway_id": "gw-0",
+                    "eui": "AA555A0000000001"
+                  },
+                  "rssi": -80,
+                  "snr": 7.5,
+                  "location": {
+                    "latitude": 47.0179662,
+                    "longitude": 8.0197576
+                  }
+                }
+              ],
+              "f_cnt": 5,
+              "frm_payload": "ITO1ha19BYwMCVc="
+            }
+          },
+          "expect": {
+            "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/down/replace",
+            "json": {
+              "downlinks": [
+                {
+                  "f_port": 12,
+                  "frm_payload": "BXh4APoA+gE=",
+                  "priority": "HIGH"
+                }
+              ]
+            }
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "The Things Stack v2 handshake reply carries the version string",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": 5,
+              "rx_metadata": [],
+              "f_cnt": 1,
+              "frm_payload": "TlVMTAAAgA=="
+            }
+          },
+          "expect": {
+            "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/down/replace",
+            "json": {
+              "downlinks": [
+                {
+                  "f_port": 10,
+                  "frm_payload": "djEuMS4wAA==",
+                  "priority": "HIGH"
+                }
+              ]
+            }
+          },
+          "decision": "v2",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "only the trailing /up of the topic is replaced",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "topic": "v3/up-app@ttn/devices/uplink-tester/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "uplink-tester",
+              "application_ids": {
+                "application_id": "up-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": 5,
+              "rx_metadata": [],
+              "f_cnt": 1,
+              "frm_payload": "TlVMTAAAgA=="
+            }
+          },
+          "expect": {
+            "topic": "v3/up-app@ttn/devices/uplink-tester/down/replace",
+            "json": {
+              "downlinks": [
+                {
+                  "f_port": 10,
+                  "frm_payload": "djEuMS4wAA==",
+                  "priority": "HIGH"
+                }
+              ]
+            }
+          },
+          "decision": "v2",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "the node accepts the uplink as a JSON string too",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": 5,
+              "rx_metadata": [],
+              "f_cnt": 1,
+              "frm_payload": "TlVMTAAAgA=="
+            }
+          },
+          "node_as": "string",
+          "expect": {
+            "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/down/replace",
+            "json": {
+              "downlinks": [
+                {
+                  "f_port": 10,
+                  "frm_payload": "djEuMS4wAA==",
+                  "priority": "HIGH"
+                }
+              ]
+            }
+          },
+          "decision": "v2",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "the node accepts the uplink as a JSON buffer too",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/up",
+          "json": {
+            "end_device_ids": {
+              "device_id": "dev-70b3d57ed0000001",
+              "application_ids": {
+                "application_id": "test-app"
+              },
+              "dev_eui": "70B3D57ED0000001"
+            },
+            "uplink_message": {
+              "f_port": 5,
+              "rx_metadata": [],
+              "f_cnt": 1,
+              "frm_payload": "TlVMTAAAgA=="
+            }
+          },
+          "node_as": "buffer",
+          "expect": {
+            "topic": "v3/test-app@ttn/devices/dev-70b3d57ed0000001/down/replace",
+            "json": {
+              "downlinks": [
+                {
+                  "f_port": 10,
+                  "frm_payload": "djEuMS4wAA==",
+                  "priority": "HIGH"
+                }
+              ]
+            }
+          },
+          "decision": "v2",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "ChirpStack v4 reply includes devEui",
+      "mode": "v1",
+      "parser": "cs4",
+      "steps": [
+        {
+          "topic": "application/test-app/device/0102030405060708/event/up",
+          "json": {
+            "deviceInfo": {
+              "devEui": "0102030405060708",
+              "applicationId": "test-app"
+            },
+            "fPort": 1,
+            "fCnt": 30,
+            "data": "ITO1ha19BYwMCQ==",
+            "rxInfo": [
+              {
+                "gatewayId": "aa555a0000000001",
+                "rssi": -95,
+                "snr": 5.0,
+                "location": {
+                  "latitude": 47.0179662,
+                  "longitude": 8.0197576
+                }
+              },
+              {
+                "gatewayId": "aa555a0000000002",
+                "rssi": -60,
+                "snr": 9.25,
+                "location": {
+                  "latitude": 47.0,
+                  "longitude": 8.4083242
+                }
+              }
+            ]
+          },
+          "expect": {
+            "topic": "application/test-app/device/0102030405060708/command/down",
+            "json": {
+              "confirmed": false,
+              "fPort": 2,
+              "data": "HmmMCnwC",
+              "devEui": "0102030405060708"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChirpStack v3 reply includes devEui",
+      "mode": "v1",
+      "parser": "cs3",
+      "steps": [
+        {
+          "topic": "application/1/device/0102030405060708/event/up",
+          "json": {
+            "applicationID": "1",
+            "devEUI": "0102030405060708",
+            "fPort": 1,
+            "fCnt": 30,
+            "data": "ITO1ha19BYwMCQ==",
+            "rxInfo": [
+              {
+                "gatewayID": "qlVaAAAAAAE=",
+                "rssi": -95,
+                "loRaSNR": 5.0,
+                "location": {
+                  "latitude": 47.0179662,
+                  "longitude": 8.0197576
+                }
+              },
+              {
+                "gatewayID": "qlVaAAAAAAI=",
+                "rssi": -60,
+                "loRaSNR": 9.25,
+                "location": {
+                  "latitude": 47.0,
+                  "longitude": 8.4083242
+                }
+              }
+            ]
+          },
+          "expect": {
+            "topic": "application/1/device/0102030405060708/command/down",
+            "json": {
+              "confirmed": false,
+              "fPort": 2,
+              "data": "HmmMCnwC",
+              "devEui": "0102030405060708"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "raw input: v1 frame with a device id",
+      "mode": "v1",
+      "parser": "raw",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 13,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "0d698c0a7c02"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 11,
+          "fcnt": 14,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "two",
+          "expect": {
+            "port": 12,
+            "hex": "0e698c00fa0c1802"
+          }
+        }
+      ]
+    },
+    {
+      "name": "raw input: v2 handshake and data",
+      "mode": "auto",
+      "parser": "raw",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "2133b585ad7d058c0000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "4847",
+          "expect": null
+        }
+      ]
+    },
+    {
+      "name": "raw input without a device id shares one record",
+      "mode": "auto",
+      "parser": "raw",
+      "steps": [
+        {
+          "dev": null,
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": null,
+          "port": 1,
+          "fcnt": 2,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        }
+      ]
+    }
+  ]
+}

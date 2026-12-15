@@ -1,0 +1,419 @@
+{
+  "description": "v2 sessions: handshake, data replies, labelled test end, first contact mid-session.",
+  "gateways": {
+    "best": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -100,
+        "snr": -2.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AC1F09FFFE000002",
+        "rssi": -85,
+        "snr": 8.75,
+        "lat": 47.0,
+        "lon": 8.4083242
+      },
+      {
+        "eui": "AC1F09FFFE000003",
+        "rssi": -70,
+        "snr": -7.5,
+        "lat": 47.000539,
+        "lon": 8.0
+      }
+    ],
+    "negsnr": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -110,
+        "snr": -7.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "boot handshake then a session (v2)",
+      "mode": "v2",
+      "parser": "tts3",
+      "description": "Two handshakes (fPort 5, label NULL, start flag) are answered with the version string; sequence id 0 arrives at frame counter 3.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 2,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 4,
+          "hex": "00000000000000000001",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 5,
+          "hex": "2133b585ad7d058a0002",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300308000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 6,
+          "hex": "2133b585ad7d058b0003",
+          "gw": "negsnr",
+          "expect": {
+            "port": 3,
+            "hex": "00005a09091004f9000001"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 7,
+          "hex": "2133b585ad7d058c0004",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300508000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 8,
+          "hex": "2133b585ad7d058d0005",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300608000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 9,
+          "hex": "2133b585ad7d058e0006",
+          "gw": "negsnr",
+          "expect": {
+            "port": 3,
+            "hex": "00005a09091007f9000001"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 10,
+          "hex": "2133b585ad7d058f0007",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300808000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 11,
+          "hex": "2133b585ad7d05900008",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300908000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 12,
+          "hex": "2133b585ad7d05910009",
+          "gw": "negsnr",
+          "expect": {
+            "port": 3,
+            "hex": "00005a0909100af9000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "boot handshake then a session (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "Two handshakes (fPort 5, label NULL, start flag) are answered with the version string; sequence id 0 arrives at frame counter 3.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 2,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 4,
+          "hex": "00000000000000000001",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 5,
+          "hex": "2133b585ad7d058a0002",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300308000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 6,
+          "hex": "2133b585ad7d058b0003",
+          "gw": "negsnr",
+          "expect": {
+            "port": 3,
+            "hex": "00005a09091004f9000001"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 7,
+          "hex": "2133b585ad7d058c0004",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300508000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 8,
+          "hex": "2133b585ad7d058d0005",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300608000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 9,
+          "hex": "2133b585ad7d058e0006",
+          "gw": "negsnr",
+          "expect": {
+            "port": 3,
+            "hex": "00005a09091007f9000001"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 10,
+          "hex": "2133b585ad7d058f0007",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300808000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 11,
+          "hex": "2133b585ad7d05900008",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300908000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 12,
+          "hex": "2133b585ad7d05910009",
+          "gw": "negsnr",
+          "expect": {
+            "port": 3,
+            "hex": "00005a0909100af9000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "labelled test end is logged with its final PLR",
+      "mode": "v2",
+      "parser": "tts3",
+      "description": "Start label TEST, 5 frames received of 6 sent: (6 - 5) * 1000 // 6 = 166 = 16.6%.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "54455354000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "2133b585ad7d058c0000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "2133b585ad7d058c0001",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 4,
+          "hex": "2133b585ad7d058c0002",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300308000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 6,
+          "hex": "2133b585ad7d058c0004",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "00c873017b300408000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 7,
+          "hex": "2133b585ad7d058c0005",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "00a673017b300508000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 8,
+          "hex": "54455354000006",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "final_plr": "16.6"
+        }
+      ]
+    },
+    {
+      "name": "a v2 device first seen mid-session gets data, not the version string",
+      "mode": "v2",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 94,
+          "hex": "0000000000000000005b",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        }
+      ]
+    }
+  ]
+}

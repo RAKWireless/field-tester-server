@@ -1,0 +1,112 @@
+{
+  "description": "RAK LNS parser (Python only).",
+  "gateways": {
+    "best": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -100,
+        "snr": -2.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AC1F09FFFE000002",
+        "rssi": -85,
+        "snr": 8.75,
+        "lat": 47.0,
+        "lon": 8.4083242
+      },
+      {
+        "eui": "AC1F09FFFE000003",
+        "rssi": -70,
+        "snr": -7.5,
+        "lat": 47.000539,
+        "lon": 8.0
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "RAK LNS reply goes to /tx with devEui",
+      "mode": "v1",
+      "parser": "rak",
+      "steps": [
+        {
+          "topic": "application/test-app/device/0102030405060708/rx",
+          "json": {
+            "applicationName": "test-app",
+            "fPort": 1,
+            "fCnt": 30,
+            "data": "ITO1ha19BYwMCQ==",
+            "rxInfo": [
+              {
+                "gatewayID": "qlVaAAAAAAE=",
+                "rssi": -95,
+                "loRaSNR": 5.0,
+                "location": {
+                  "latitude": 47.0179662,
+                  "longitude": 8.0197576
+                }
+              },
+              {
+                "gatewayID": "qlVaAAAAAAI=",
+                "rssi": -60,
+                "loRaSNR": 9.25,
+                "location": {
+                  "latitude": 47.0,
+                  "longitude": 8.4083242
+                }
+              }
+            ]
+          },
+          "expect": {
+            "topic": "application/test-app/device/0102030405060708/tx",
+            "json": {
+              "confirmed": false,
+              "fPort": 2,
+              "data": "HmmMCnwC",
+              "devEui": "0102030405060708"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "RAK LNS v2 session",
+      "mode": "auto",
+      "parser": "rak",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED00072B1",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "4847",
+          "expect": null
+        }
+      ]
+    }
+  ]
+}

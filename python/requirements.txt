@@ -2,6 +2,6 @@ multipledispatch
 flatdict
 future
 iso8601
-paho-mqtt
+paho-mqtt>=1.6,<3
 pyparsing
 PyYAML

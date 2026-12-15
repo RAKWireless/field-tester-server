@@ -3,10 +3,27 @@ mqtt:
   port: 1883
   username: my-app@ttn
   password: NNSXS.UTGKWB.........UPQ
-  topic: v3/+/devices/+/up
+  # uplink_topic defaults to the standard pattern for the configured parser type:
+  #   TTS -> v3/+/devices/+/up
+  #   CS  -> application/+/device/+/event/up
+  #   RAK -> application/+/device/+/rx
+  #   AWS -> (required, no default)
+  # uplink_topic: v3/+/devices/+/up
+  # downlink_topic is required for the AWS parser; not used by other parsers
+  # downlink_topic: <aws-iot-downlink-topic>
 
 logging:
   level: 10
 
 parser:
-  type: TheThingsStack_v3
+  # Supported values: TTS, CS, RAK, AWS
+  # Aliases: TheThingsStack_v3 (=TTS), ChirpStack_v3+ (=CS)
+  type: TTS
+
+device:
+  # Device protocol (see the "Protocols" section of the repository README):
+  #   auto - detect v1 and v2 devices from their uplinks
+  #   v1   - classic RAK10701 only (fPort 1/11, replies on fPort 2/12)
+  #   v2   - RAK7590 Field Tester Pad / RAK10701 Field Tester Plus only
+  # Without this setting the service answers v1 devices only, as earlier versions did.
+  protocol: auto

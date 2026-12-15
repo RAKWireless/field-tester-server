@@ -1,2 +1,10 @@
-.env
+# Ignore all dotfiles by default, except for specified ones
+.*
+!.gitignore
+!.github
+
+# Ignore configuration file
 config.yml
+
+# Ignore Python cache directories
+__pychache__

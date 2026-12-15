@@ -1,0 +1,113 @@
+{
+  "description": "AWS IoT Core parser (Python only).",
+  "gateways": {
+    "two-noloc": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -95,
+        "snr": 5.0,
+        "lat": null
+      },
+      {
+        "eui": "AA555A0000000002",
+        "rssi": -60,
+        "snr": 9.25,
+        "lat": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "AWS reply goes to the configured downlink topic",
+      "mode": "auto",
+      "parser": "aws",
+      "steps": [
+        {
+          "topic": "test/lorawan/uplink",
+          "json": {
+            "WirelessDeviceId": "wd-70b3d57ed0000001",
+            "PayloadData": "TlVMTAAAgA==",
+            "WirelessMetadata": {
+              "LoRaWAN": {
+                "DevEui": "70b3d57ed0000001",
+                "FPort": 5,
+                "FCnt": 1,
+                "Gateways": []
+              }
+            }
+          },
+          "expect": {
+            "topic": "test/lorawan/downlink",
+            "json": {
+              "deviceID": "wd-70b3d57ed0000001",
+              "confirmed": false,
+              "fPort": 10,
+              "data": "djEuMS4wAA=="
+            }
+          },
+          "decision": "v2",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "AWS without a downlink topic answers nothing",
+      "mode": "auto",
+      "parser": "aws",
+      "config": {},
+      "steps": [
+        {
+          "topic": "test/lorawan/uplink",
+          "json": {
+            "WirelessDeviceId": "wd-70b3d57ed0000001",
+            "PayloadData": "TlVMTAAAgA==",
+            "WirelessMetadata": {
+              "LoRaWAN": {
+                "DevEui": "70b3d57ed0000001",
+                "FPort": 5,
+                "FCnt": 1,
+                "Gateways": []
+              }
+            }
+          },
+          "expect": null,
+          "decision": "v2",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "AWS v1 and v2 devices (gateways carry no location)",
+      "mode": "auto",
+      "parser": "aws",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 11,
+          "fcnt": 4,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "two-noloc",
+          "expect": {
+            "port": 12,
+            "hex": "04698cffff000102"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000002",
+          "port": 1,
+          "fcnt": 9,
+          "hex": "00000000000000000005",
+          "gw": "two-noloc",
+          "expect": {
+            "port": 3,
+            "hex": "00008c0000200109000002"
+          },
+          "decision": "v2",
+          "evidence": "shape"
+        }
+      ]
+    }
+  ]
+}

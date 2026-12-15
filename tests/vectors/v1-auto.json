@@ -1,0 +1,589 @@
+{
+  "description": "The same v1 frames, limited to shapes RAK v1 firmware sends, in auto mode: identical bytes.",
+  "gateways": {
+    "close": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -40,
+        "snr": 10.0,
+        "lat": 47.000539,
+        "lon": 8.0
+      }
+    ],
+    "far60": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -120,
+        "snr": -12.25,
+        "lat": 47.5389867,
+        "lon": 8.0
+      }
+    ],
+    "floatrssi": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -80.5,
+        "snr": 7.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      }
+    ],
+    "half2025": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -84,
+        "snr": 6.0,
+        "lat": 47.018211831,
+        "lon": 8.0000102
+      }
+    ],
+    "half625": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -82,
+        "snr": 6.5,
+        "lat": 47.005621344,
+        "lon": 8.0000102
+      }
+    ],
+    "mixed": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -95,
+        "snr": 5.0,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AA555A0000000002",
+        "rssi": -60,
+        "snr": 9.25,
+        "lat": 47.0,
+        "lon": 8.4083242
+      },
+      {
+        "eui": "",
+        "rssi": -110,
+        "snr": -3.5
+      }
+    ],
+    "near": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -80,
+        "snr": 7.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      }
+    ],
+    "noloc": [
+      {
+        "eui": "AA555A0000000003",
+        "rssi": -90,
+        "snr": 6.0
+      }
+    ],
+    "sw": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -80,
+        "snr": 7.5,
+        "lat": -33.8598169,
+        "lon": -70.6801189
+      }
+    ],
+    "two": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -95,
+        "snr": 5.0,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AA555A0000000002",
+        "rssi": -60,
+        "snr": 9.25,
+        "lat": 47.0,
+        "lon": 8.4083242
+      }
+    ],
+    "vfar": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -120,
+        "snr": -15.0,
+        "lat": 54.4559828,
+        "lon": 8.0
+      }
+    ],
+    "zero": [
+      {
+        "eui": "AA555A0000000004",
+        "rssi": -70,
+        "snr": 8.0,
+        "lat": 0.0,
+        "lon": 0.0
+      },
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -75,
+        "snr": 7.0,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "fPort 1 with a fix and one gateway (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020000",
+          "port": 1,
+          "fcnt": 10,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "near",
+          "expect": {
+            "port": 2,
+            "hex": "0a78780a0a01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fPort 11 with a fix and one gateway (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020001",
+          "port": 11,
+          "fcnt": 11,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "near",
+          "expect": {
+            "port": 12,
+            "hex": "0b787800fa00fa01"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "fPort 11 without a usable fix (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020004",
+          "port": 11,
+          "fcnt": 14,
+          "hex": "2133b585ad7d058c320957",
+          "gw": "near",
+          "expect": {
+            "port": 12,
+            "hex": "0e78780000000001"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "forced uplink before the first fix (all zero) (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020005",
+          "port": 1,
+          "fcnt": 15,
+          "hex": "00000000000000000000",
+          "gw": "near",
+          "expect": {
+            "port": 2,
+            "hex": "0f7878000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "three gateways, one without location (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020006",
+          "port": 1,
+          "fcnt": 16,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "mixed",
+          "expect": {
+            "port": 2,
+            "hex": "105a8c0a7c03"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fPort 1, only gateway has no location (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020007",
+          "port": 1,
+          "fcnt": 17,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "noloc",
+          "expect": {
+            "port": 2,
+            "hex": "116e6e800101"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fPort 11, only gateway has no location (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020008",
+          "port": 11,
+          "fcnt": 17,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "noloc",
+          "expect": {
+            "port": 12,
+            "hex": "116e6effff000101"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "fPort 1, gateway 60 m away (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020009",
+          "port": 1,
+          "fcnt": 18,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "close",
+          "expect": {
+            "port": 2,
+            "hex": "12a0a0010101"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fPort 11, gateway 60 m away (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED002000A",
+          "port": 11,
+          "fcnt": 18,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "close",
+          "expect": {
+            "port": 12,
+            "hex": "12a0a00006000601"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "fPort 1, gateway 60 km away clamps to 128 (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED002000B",
+          "port": 1,
+          "fcnt": 19,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "far60",
+          "expect": {
+            "port": 2,
+            "hex": "135050808001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fPort 11, gateway 830 km away clamps to 65535 (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED002000C",
+          "port": 11,
+          "fcnt": 19,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "vfar",
+          "expect": {
+            "port": 12,
+            "hex": "135050ffffffff01"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "gateway reporting (0,0) is not measured (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED002000D",
+          "port": 1,
+          "fcnt": 20,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "zero",
+          "expect": {
+            "port": 2,
+            "hex": "147d820a0a02"
+          }
+        }
+      ]
+    },
+    {
+      "name": "frame counter above 255 wraps in byte 0 (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED002000E",
+          "port": 1,
+          "fcnt": 300,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "near",
+          "expect": {
+            "port": 2,
+            "hex": "2c78780a0a01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "southern and western hemisphere (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED002000F",
+          "port": 1,
+          "fcnt": 21,
+          "hex": "d7ed003227a0058c0c09",
+          "gw": "sw",
+          "expect": {
+            "port": 2,
+            "hex": "157878060601"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no gateways (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020010",
+          "port": 1,
+          "fcnt": 22,
+          "hex": "2133b585ad7d058c0c09",
+          "expect": {
+            "port": 2,
+            "hex": "169000800100"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fractional RSSI (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020011",
+          "port": 1,
+          "fcnt": 23,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "floatrssi",
+          "expect": {
+            "port": 2,
+            "hex": "1777770a0a01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "half distance on fPort 1 rounds up (625 m) (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020012",
+          "port": 1,
+          "fcnt": 24,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "half625",
+          "expect": {
+            "port": 2,
+            "hex": "187676030301"
+          }
+        }
+      ]
+    },
+    {
+      "name": "half distance on fPort 11 rounds up (2025 m) (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020013",
+          "port": 11,
+          "fcnt": 25,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "half2025",
+          "expect": {
+            "port": 12,
+            "hex": "19747400cb00cb01"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "first uplink after a join (f_cnt left out) (auto)",
+      "mode": "auto",
+      "parser": "tts3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020014",
+          "port": 1,
+          "fcnt": 0,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "near",
+          "expect": {
+            "port": 2,
+            "hex": "0078780a0a01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChirpStack v4, fPort 1 (auto)",
+      "mode": "auto",
+      "parser": "cs4",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020015",
+          "port": 1,
+          "fcnt": 30,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "1e698c0a7c02"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChirpStack v4, fPort 11 (auto)",
+      "mode": "auto",
+      "parser": "cs4",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020016",
+          "port": 11,
+          "fcnt": 31,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "near",
+          "expect": {
+            "port": 12,
+            "hex": "1f787800fa00fa01"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "ChirpStack v3, fPort 1 (auto)",
+      "mode": "auto",
+      "parser": "cs3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020018",
+          "port": 1,
+          "fcnt": 33,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "21698c0a7c02"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChirpStack v3, gateway without location (auto)",
+      "mode": "auto",
+      "parser": "cs3",
+      "oracle": "released code (see evidence report)",
+      "steps": [
+        {
+          "dev": "70B3D57ED0020019",
+          "port": 1,
+          "fcnt": 34,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "noloc",
+          "expect": {
+            "port": 2,
+            "hex": "226e6e800101"
+          }
+        }
+      ]
+    }
+  ]
+}

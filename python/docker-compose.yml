@@ -1,5 +1,3 @@
-version: '2.0'
-
 services:
 
   ftdserver:
@@ -20,5 +18,5 @@ services:
     #  MQTT_PORT: 1883
     #  MQTT_USERNAME: my-app@ttn
     #  MQTT_PASSWORD: NNSXS.UTGKWB.........UPQ
-    #  MQTT_TOPIC: v3/+/devices/+/up
-    #  PARSER_TYPE: TheThingsStack_v3
+    #  PARSER_TYPE: TTS
+    #  DEVICE_PROTOCOL: auto

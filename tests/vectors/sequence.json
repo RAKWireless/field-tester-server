@@ -1,0 +1,723 @@
+{
+  "description": "Sequence evidence on real frame counter / sequence id pairs.",
+  "gateways": {
+    "best": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -100,
+        "snr": -2.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AC1F09FFFE000002",
+        "rssi": -85,
+        "snr": 8.75,
+        "lat": 47.0,
+        "lon": 8.4083242
+      },
+      {
+        "eui": "AC1F09FFFE000003",
+        "rssi": -70,
+        "snr": -7.5,
+        "lat": 47.000539,
+        "lon": 8.0
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "live sequence shifted by 300: v2 decided on the third frame",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "Sequence ids moved into the range where frames look like v1 fixes, so only the sequence can tell the protocols apart.",
+      "oracle": "frame counters and sequence ids recorded from a Field Tester Plus outdoors; positions synthetic",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 10,
+          "hex": "2133b585ad7d058c012c",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "0a6482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 11,
+          "hex": "2133b585ad7d058c012d",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "0b6482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 12,
+          "hex": "2133b585ad7d058c012e",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          },
+          "decision": "v2",
+          "evidence": "sequence"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 13,
+          "hex": "2133b585ad7d058c012f",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 14,
+          "hex": "2133b585ad7d058c0130",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300308000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 15,
+          "hex": "2133b585ad7d058c0131",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300408000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 16,
+          "hex": "2133b585ad7d058c0132",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300508000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 17,
+          "hex": "2133b585ad7d058c0133",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300608000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 18,
+          "hex": "2133b585ad7d058c0134",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300708000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 19,
+          "hex": "2133b585ad7d058c0135",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300808000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 20,
+          "hex": "2133b585ad7d058c0136",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300908000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 21,
+          "hex": "2133b585ad7d058c0137",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300a08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 22,
+          "hex": "2133b585ad7d058c0138",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300b08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 23,
+          "hex": "2133b585ad7d058c0139",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300c08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 24,
+          "hex": "2133b585ad7d058c013a",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300d08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 25,
+          "hex": "2133b585ad7d058c013b",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300e08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 26,
+          "hex": "2133b585ad7d058c013c",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300f08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 27,
+          "hex": "2133b585ad7d058c013d",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301008000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 28,
+          "hex": "2133b585ad7d058c013e",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 29,
+          "hex": "2133b585ad7d058c013f",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 30,
+          "hex": "2133b585ad7d058c0140",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301308000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 31,
+          "hex": "2133b585ad7d058c0141",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301408000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 32,
+          "hex": "2133b585ad7d058c0142",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301508000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 33,
+          "hex": "2133b585ad7d058c0143",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301608000002"
+          }
+        }
+      ]
+    },
+    {
+      "name": "live sequence shifted by 4000: v2 decided on the third frame",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "Sequence ids moved into the range where frames look like v1 fixes, so only the sequence can tell the protocols apart.",
+      "oracle": "frame counters and sequence ids recorded from a Field Tester Plus outdoors; positions synthetic",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 10,
+          "hex": "2133b585ad7d058c0fa0",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "0a6482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 11,
+          "hex": "2133b585ad7d058c0fa1",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "0b6482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 12,
+          "hex": "2133b585ad7d058c0fa2",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          },
+          "decision": "v2",
+          "evidence": "sequence"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 13,
+          "hex": "2133b585ad7d058c0fa3",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 14,
+          "hex": "2133b585ad7d058c0fa4",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300308000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 15,
+          "hex": "2133b585ad7d058c0fa5",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300408000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 16,
+          "hex": "2133b585ad7d058c0fa6",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300508000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 17,
+          "hex": "2133b585ad7d058c0fa7",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300608000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 18,
+          "hex": "2133b585ad7d058c0fa8",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300708000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 19,
+          "hex": "2133b585ad7d058c0fa9",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300808000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 20,
+          "hex": "2133b585ad7d058c0faa",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300908000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 21,
+          "hex": "2133b585ad7d058c0fab",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300a08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 22,
+          "hex": "2133b585ad7d058c0fac",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300b08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 23,
+          "hex": "2133b585ad7d058c0fad",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300c08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 24,
+          "hex": "2133b585ad7d058c0fae",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300d08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 25,
+          "hex": "2133b585ad7d058c0faf",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300e08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 26,
+          "hex": "2133b585ad7d058c0fb0",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300f08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 27,
+          "hex": "2133b585ad7d058c0fb1",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301008000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 28,
+          "hex": "2133b585ad7d058c0fb2",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 29,
+          "hex": "2133b585ad7d058c0fb3",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 30,
+          "hex": "2133b585ad7d058c0fb4",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301308000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 31,
+          "hex": "2133b585ad7d058c0fb5",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301408000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 32,
+          "hex": "2133b585ad7d058c0fb6",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301508000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 33,
+          "hex": "2133b585ad7d058c0fb7",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b301608000002"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the 12 real no-fix frames, service started mid-session",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "The first frame (sequence 0, no fix) is all zero, which a v1 forced uplink also sends, so it gets a v1 reply. The next one is v2 at once and is answered with data, not the version string.",
+      "oracle": "frames recorded from a Field Tester Plus indoors (no fix, so no position); gateways synthetic",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 70,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "466482000003"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 71,
+          "hex": "00000000000000000001",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          },
+          "decision": "v2",
+          "evidence": "shape"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 72,
+          "hex": "00000000000000000002",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 73,
+          "hex": "00000000000000000003",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300308000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 74,
+          "hex": "00000000000000000004",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300408000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 94,
+          "hex": "00000000000000000018",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "02f8730000300508000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 95,
+          "hex": "00000000000000000019",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "02da730000300608000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 96,
+          "hex": "0000000000000000001a",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "02bf730000300708000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 97,
+          "hex": "0000000000000000001b",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "02a6730000300808000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 98,
+          "hex": "0000000000000000001c",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "028f730000300908000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 99,
+          "hex": "0000000000000000001d",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0279730000300a08000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 100,
+          "hex": "0000000000000000001e",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0264730000300b08000002"
+          }
+        }
+      ]
+    }
+  ]
+}

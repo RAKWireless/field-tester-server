@@ -1,0 +1,855 @@
+{
+  "description": "Protocol detection in auto mode: strong and weak evidence, precedence, resets and independence of devices.",
+  "gateways": {
+    "best": [
+      {
+        "eui": "AC1F09FFFE000001",
+        "rssi": -100,
+        "snr": -2.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AC1F09FFFE000002",
+        "rssi": -85,
+        "snr": 8.75,
+        "lat": 47.0,
+        "lon": 8.4083242
+      },
+      {
+        "eui": "AC1F09FFFE000003",
+        "rssi": -70,
+        "snr": -7.5,
+        "lat": 47.000539,
+        "lon": 8.0
+      }
+    ],
+    "near": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -80,
+        "snr": 7.5,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      }
+    ],
+    "two": [
+      {
+        "eui": "AA555A0000000001",
+        "rssi": -95,
+        "snr": 5.0,
+        "lat": 47.0179662,
+        "lon": 8.0197576
+      },
+      {
+        "eui": "AA555A0000000002",
+        "rssi": -60,
+        "snr": 9.25,
+        "lat": 47.0,
+        "lon": 8.4083242
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "fPort 5 decides v2 and later frames get v2 replies",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "2133b585ad7d058c0001",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300208000002"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fPort 11 decides v1",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 11,
+          "fcnt": 5,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "near",
+          "expect": {
+            "port": 12,
+            "hex": "05787800fa00fa01"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 11,
+          "fcnt": 6,
+          "hex": "2133b585ad7d058c0c0a57",
+          "gw": "near",
+          "expect": {
+            "port": 12,
+            "hex": "06787800fa00fa01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no fix and a non-zero sequence id is v2 at once",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "Position bytes are zero but the frame is not: no v1 firmware sends that.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 40,
+          "hex": "00000000000000000025",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          },
+          "decision": "v2",
+          "evidence": "shape"
+        }
+      ]
+    },
+    {
+      "name": "sequence id above 5119 is v2 at once",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "Byte 8 is 20 or more, which would be an HDOP of 2.0 or more: v1 never sends it.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 5300,
+          "hex": "2133b585ad7d058c1482",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          },
+          "decision": "v2",
+          "evidence": "shape"
+        }
+      ]
+    },
+    {
+      "name": "fix with byte 9 below 6 is v2 at once",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "Byte 9 would be fewer than 6 satellites: v1 never sends it.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 7,
+          "hex": "2133b585ad7d058c0003",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          },
+          "decision": "v2",
+          "evidence": "shape"
+        }
+      ]
+    },
+    {
+      "name": "a v1 fix reporting HDOP 0 is reverted by the next mismatch",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "Byte 8 = 0 with a fix and 9 satellites: v2 for now (hdop-zero). The next v1 frame does not follow the sequence, so the device is v1 again.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 50,
+          "hex": "2133b585ad7d058c0009",
+          "gw": "near",
+          "expect": {
+            "port": 3,
+            "hex": "0000780909100107000001"
+          },
+          "decision": "v2",
+          "evidence": "hdop-zero"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 51,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "near",
+          "expect": {
+            "port": 2,
+            "hex": "3378780a0a01"
+          },
+          "decision": "v1",
+          "evidence": "sequence"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 52,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "near",
+          "expect": {
+            "port": 2,
+            "hex": "3478780a0a01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a v1 device is decided at the first mismatch",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 60,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "3c698c0a7c02"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 61,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "3d698c0a7c02"
+          },
+          "decision": "v1",
+          "evidence": "sequence"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 62,
+          "hex": "2133b585ad7d058c0c0a",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "3e698c0a7c02"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a v1 chance match is corrected by the next mismatch",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "Satellites climbing one per uplink at constant HDOP look like a v2 sequence for two steps; the next frame breaks it.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 70,
+          "hex": "2133b585ad7d058c0c07",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "46698c0a7c02"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 71,
+          "hex": "2133b585ad7d058c0c08",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "47698c0a7c02"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 72,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 3,
+            "hex": "00008c097b200109000002"
+          },
+          "decision": "v2",
+          "evidence": "sequence"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 73,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "49698c0a7c02"
+          },
+          "decision": "v1",
+          "evidence": "sequence"
+        }
+      ]
+    },
+    {
+      "name": "a decision from fPort 5 survives a sequence mismatch",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "2133b585ad7d058c012c",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "2133b585ad7d058c0384",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "03e473017b300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 4,
+          "hex": "2133b585ad7d058c0385",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "03e373017b300308000002"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a lost fPort 5 costs v1 replies until two matches",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "fPort 5 takes a frame counter but no sequence id. When it is lost, the next fPort 1 frame does not match, the device is v1 for a moment, and two matching steps bring it back to v2.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 10,
+          "hex": "2133b585ad7d058c012c",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "0a6482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 11,
+          "hex": "2133b585ad7d058c012d",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "0b6482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 12,
+          "hex": "2133b585ad7d058c012e",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          },
+          "decision": "v2",
+          "evidence": "sequence"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 13,
+          "hex": "2133b585ad7d058c012f",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 14,
+          "hex": "2133b585ad7d058c0130",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300308000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 16,
+          "hex": "2133b585ad7d058c0131",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "106482017c03"
+          },
+          "decision": "v1",
+          "evidence": "sequence"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 17,
+          "hex": "2133b585ad7d058c0132",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "116482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 18,
+          "hex": "2133b585ad7d058c0133",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300408000002"
+          },
+          "decision": "v2",
+          "evidence": "sequence"
+        }
+      ]
+    },
+    {
+      "name": "a frame counter going back starts detection over",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 3,
+          "hex": "00000000000000000001",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 11,
+          "fcnt": 1,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "near",
+          "expect": {
+            "port": 12,
+            "hex": "01787800fa00fa01"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        }
+      ]
+    },
+    {
+      "name": "a repeated frame counter is neither a match nor a mismatch",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "A confirmed uplink delivered twice: same frame counter, same sequence id.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 20,
+          "hex": "2133b585ad7d058c0190",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "146482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 20,
+          "hex": "2133b585ad7d058c0190",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "146482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 21,
+          "hex": "2133b585ad7d058c0191",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "156482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 22,
+          "hex": "2133b585ad7d058c0192",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          },
+          "decision": "v2",
+          "evidence": "sequence"
+        }
+      ]
+    },
+    {
+      "name": "frames answered as v1 still count for PLR",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "seq 300 and 302 (one uplink lost) are answered as v1 while undecided; the v2 decision at 303 reports PLR over [300, 302, 303]: span 4, 3 received, 250 = 25.0%.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 10,
+          "hex": "2133b585ad7d058c012c",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "0a6482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 12,
+          "hex": "2133b585ad7d058c012e",
+          "gw": "best",
+          "expect": {
+            "port": 2,
+            "hex": "0c6482017c03"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 13,
+          "hex": "2133b585ad7d058c012f",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "00fa73017b300108000002"
+          },
+          "decision": "v2",
+          "evidence": "sequence"
+        }
+      ]
+    },
+    {
+      "name": "devices are tracked independently",
+      "mode": "auto",
+      "parser": "tts3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000002",
+          "port": 11,
+          "fcnt": 40,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "near",
+          "expect": {
+            "port": 12,
+            "hex": "28787800fa00fa01"
+          },
+          "decision": "v1",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000002",
+          "port": 11,
+          "fcnt": 41,
+          "hex": "2133b585ad7d058c0c0957",
+          "gw": "near",
+          "expect": {
+            "port": 12,
+            "hex": "29787800fa00fa01"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hdop-zero frames of a v2 device are confirmed by the sequence",
+      "mode": "auto",
+      "parser": "tts3",
+      "description": "A v2 device with a fix below sequence 256: byte 8 is 0, so v2 (hdop-zero) at once, then two matches confirm it silently.",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 30,
+          "hex": "2133b585ad7d058c001b",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300108000002"
+          },
+          "decision": "v2",
+          "evidence": "hdop-zero"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 31,
+          "hex": "2133b585ad7d058c001c",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300208000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 32,
+          "hex": "2133b585ad7d058c001d",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "000073017b300308000002"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChirpStack v4: detection works the same",
+      "mode": "auto",
+      "parser": "cs4",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000002",
+          "port": 1,
+          "fcnt": 9,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "09698c0a7c02"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000002",
+          "port": 1,
+          "fcnt": 10,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "0a698c0a7c02"
+          },
+          "decision": "v1",
+          "evidence": "sequence"
+        }
+      ]
+    },
+    {
+      "name": "ChirpStack v3: detection works the same",
+      "mode": "auto",
+      "parser": "cs3",
+      "steps": [
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 5,
+          "fcnt": 1,
+          "hex": "4e554c4c000080",
+          "expect": {
+            "port": 10,
+            "hex": "76312e312e3000"
+          },
+          "decision": "v2",
+          "evidence": "port"
+        },
+        {
+          "dev": "70B3D57ED0000001",
+          "port": 1,
+          "fcnt": 2,
+          "hex": "00000000000000000000",
+          "gw": "best",
+          "expect": {
+            "port": 3,
+            "hex": "0000730000300108000002"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000002",
+          "port": 1,
+          "fcnt": 9,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "09698c0a7c02"
+          }
+        },
+        {
+          "dev": "70B3D57ED0000002",
+          "port": 1,
+          "fcnt": 10,
+          "hex": "2133b585ad7d058c0c09",
+          "gw": "two",
+          "expect": {
+            "port": 2,
+            "hex": "0a698c0a7c02"
+          },
+          "decision": "v1",
+          "evidence": "sequence"
+        }
+      ]
+    }
+  ]
+}
