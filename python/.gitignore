@@ -1,6 +1,7 @@
 # Ignore all dotfiles by default, except for specified ones
 .*
 !.gitignore
+!.dockerignore
 !.github
 
 # Ignore configuration file

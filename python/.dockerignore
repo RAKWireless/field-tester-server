@@ -1,0 +1,6 @@
+# The image only needs the service and its requirements. Everything else stays
+# out of the build context, above all config.yml, which holds MQTT credentials,
+# and the local virtualenv.
+*
+!server.py
+!requirements.txt
